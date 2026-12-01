@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini English Coach - Camera, Mic & Phản Xạ Nói</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    h1 { font-size: 1.25rem; margin: 0 0 4px; }
+    h2 { font-size: 1.05rem; margin: 0 0 10px; color: #e2e8f0; }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .api-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    input[type="password"], input[type="text"], select, textarea {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .video-box {
+      position: relative;
+      background: var(--card-2);
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    video.mirrored { transform: scaleX(-1); }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button:hover { background: #475569; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #0369a1; }
+
+    .btn-success {
+      background: #15803d;
+      border-color: #22c55e;
+      font-weight: 600;
+    }
+    .btn-success:hover { background: #166534; }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #ef4444;
+      font-weight: 600;
+    }
+    .btn-danger:hover { background: #b91c1c; }
+
+    .target-sentence {
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: var(--card-2);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    .hint-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    .ai-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.93rem;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      min-height: 70px;
+    }
+
+    .word-chip {
+      display: inline-block;
+      padding: 3px 8px;
+      margin: 2px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .word-ok {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .word-miss {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .status-line {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    audio { width: 100%; margin-top: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Gemini English Coach — Soi Khẩu Hình, Đọc Câu Mẫu & Phản Xạ</h1>
+      <p class="sub">
+        Chạy trực tiếp trên Safari / Chrome qua HTTPS. Nhập Gemini API Key một lần để lưu cục bộ trên trình duyệt điện thoại của bạn.
+      </p>
+
+      <div class="api-bar">
+        <input type="password" id="apiKeyInput" placeholder="Dán Gemini API Key (AIza...)..." style="flex: 1; min-width: 240px;" />
+        <select id="modelSelect" title="Model Gemini">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh, ổn định)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (Phân tích sâu)</option>
+        </select>
+        <button id="btnSaveKey" class="btn-primary">Lưu Key</button>
+        <button id="btnClearKey">Xóa Key</button>
+      </div>
+      <div class="status-line" id="apiStatus">Trạng thái API: Chưa nhập key (dán key của bạn ở trên rồi bấm Lưu Key).</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-shadow">1. Luyện Đọc Câu Mẫu (Camera + Mic)</button>
+      <button class="tab-btn" data-tab="tab-reflex">2. Luyện Phản Xạ Hết Bí Câu (Micro-Response)</button>
+    </div>
+
+    <!-- TAB 1: SHADOWING & CAMERA -->
+    <div id="tab-shadow" class="grid-2">
+      <div class="card">
+        <h2>Camera Soi Khẩu Hình & Ghi Âm</h2>
+        <div class="video-box">
+          <video id="cameraPreview" class="mirrored" autoplay playsinline muted></video>
+          <span class="badge" id="camStatus">Camera: Chưa bật</span>
+        </div>
+
+        <div class="controls">
+          <button id="btnToggleCam" class="btn-primary">Bật Camera</button>
+          <button id="btnMirror">Lật gương: BẬT</button>
+        </div>
+
+        <div class="controls">
+          <button id="btnStartPractice" class="btn-primary">Bắt đầu đọc & Ghi âm</button>
+          <button id="btnStopPractice" class="btn-danger" disabled>Dừng & Kiểm tra</button>
+        </div>
+
+        <div class="status-line" id="recStatus">Sẵn sàng thu âm.</div>
+        <audio id="playbackAudio" controls></audio>
+      </div>
+
+      <div class="card">
+        <h2>Câu Mẫu & Phân Tích Từ Gemini</h2>
+        <div class="controls" style="margin-top: 0;">
+          <select id="sentenceSelect" style="flex: 1;"></select>
+          <select id="accentSelect">
+            <option value="en-US">en-US</option>
+            <option value="en-GB">en-GB</option>
+          </select>
+        </div>
+
+        <div class="target-sentence" id="targetSentence"></div>
+        <div class="hint-box" id="targetHint"></div>
+
+        <div class="controls">
+          <button id="btnPlaySample" class="btn-success">Nghe đọc mẫu</button>
+          <button id="btnAnalyzeGemini" class="btn-primary">Gemini chấm & sinh câu luyện tiếp</button>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <div class="status-line" style="margin-bottom: 4px;">Đối chiếu từng từ (Xanh = khớp, Đỏ = lệch/thiếu):</div>
+          <div id="wordComparison" class="ai-box" style="min-height: 46px;"></div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <div class="status-line" style="margin-bottom: 4px;">Transcript mic nhận diện (hoặc gõ/nhập giọng nói bàn phím iPhone):</div>
+          <textarea id="recognizedText" rows="2" style="width: 100%;" placeholder="Tự động điền khi nói qua mic, hoặc bạn có thể bấm micro trên bàn phím iPhone để nhập trực tiếp vào đây..."></textarea>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <div class="status-line" style="margin-bottom: 4px;">Phản hồi & Câu luyện tiếp theo từ Gemini:</div>
+          <div id="geminiFeedback" class="ai-box">Bấm "Gemini chấm & sinh câu luyện tiếp" sau khi đọc xong.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: REFLEX DRILL -->
+    <div id="tab-reflex" class="card hidden">
+      <h2>Luyện Phản Xạ Ngắn (Khung 2 Câu: Ý Chính + Lý Do/Ví Dụ)</h2>
+      <p class="sub">Khi bí câu, đừng cố dịch từng chữ. Hãy luyện trả lời ngắn 2 câu theo tình huống thực tế.</p>
+
+      <div class="controls">
+        <select id="topicSelect">
+          <option value="daily">Chủ đề: Sinh hoạt & Cuối tuần</option>
+          <option value="work">Chủ đề: Công việc & Họp nhóm</option>
+          <option value="food">Chủ đề: Ăn uống & Gọi món</option>
+          <option value="travel">Chủ đề: Du lịch & Sân bay</option>
+        </select>
+        <button id="btnNewQuestion" class="btn-primary">Lấy câu hỏi tình huống mới</button>
+      </div>
+
+      <div class="target-sentence" id="reflexQuestion">What do you usually do to relax after work?</div>
+      <div class="hint-box" id="reflexFrame">
+        Khung gợi ý: "After work, I usually [hoạt động ngắn]. It helps me [lý do đơn giản]."
+      </div>
+
+      <div style="margin-top: 12px;">
+        <div class="status-line" style="margin-bottom: 6px;">Gõ hoặc dùng micro trên bàn phím iPhone nhập câu trả lời nháp của bạn (có thể chêm tiếng Việt nếu bí từ):</div>
+        <textarea id="reflexInput" rows="3" style="width: 100%;" placeholder="Ví dụ: After work, I usually drink matcha and play with my kid. I feel very thư giãn..."></textarea>
+      </div>
+
+      <div class="controls">
+        <button id="btnCoachReflex" class="btn-success">Gemini sửa tự nhiên & gợi ý 2 cách nói</button>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <div id="reflexOutput" class="ai-box">Kết quả gợi ý cách diễn đạt tự nhiên sẽ hiện ở đây.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLES = [
+      {
+        text: "We need a quick break.",
+        hint: "Nhấn: NEED, QUICK, BREAK. Bật rõ âm cuối /d/ ở need, /k/ ở quick và /k/ ở break. Tách 2 nhịp: 'We need' — 'a quick break'."
+      },
+      {
+        text: "I want to improve my English speaking.",
+        hint: "Nhấn: WANT, IMprove, ENGlish, SPEAking. Giữ âm /t/ nhẹ ở want, đọc liền cụm 'improve my English speaking'."
+      },
+      {
+        text: "I like to drink coffee in the morning.",
+        hint: "Nhấn: LIKE, DRINK, COFfee, MORning. Bật nhẹ âm cuối /k/ ở like và drink."
+      },
+      {
+        text: "She worked late yesterday.",
+        hint: "Nhấn: WORked, LATE, YESterday. Chú ý âm cuối /t/ ở worked và nối gọn 'worked late'."
+      },
+      {
+        text: "He always arrives on time.",
+        hint: "Nhấn: ALways, ARrives, ON TIME. Rung nhẹ âm /z/ cuối always và arrives."
+      },
+      {
+        text: "Could you repeat that a bit more slowly?",
+        hint: "Câu cứu nguy khi bí giao tiếp: nhấn RE-PEAT, MORE, SLOW-ly."
+      },
+      {
+        text: "Let me think for a second.",
+        hint: "Câu câu giờ tự nhiên khi chưa kịp nghĩ ý: đọc liền 'Let me think' — 'for a second'."
+      }
+    ];
+
+    const REFLEX_BANK = {
+      daily: [
+        { q: "What do you usually do to relax after work?", f: "Khung: 'After work, I usually [hoạt động]. It helps me [lý do].'" },
+        { q: "Do you prefer staying home or going out on weekends?", f: "Khung: 'I prefer [lựa chọn] because [lý do ngắn].'" }
+      ],
+      work: [
+        { q: "What is your main priority this week?", f: "Khung: 'My main priority is [việc chính]. I want to finish it before [thời điểm].'" },
+        { q: "How do you handle a tight deadline?", f: "Khung: 'When I have a tight deadline, I focus on [việc quan trọng nhất] first.'" }
+      ],
+      food: [
+        { q: "What kind of drink do you usually order at a cafe?", f: "Khung: 'I usually order [tên đồ uống] with [tùy chỉnh ít đường/sữa].'" },
+        { q: "Do you like trying new restaurants?", f: "Khung: 'Yes, I enjoy trying new places, especially for [món ăn].'" }
+      ],
+      travel: [
+        { q: "What do you always pack when you travel?", f: "Khung: 'I always pack [món đồ] because I need it for [mục đích].'" },
+        { q: "Do you prefer short weekend trips or long vacations?", f: "Khung: 'I prefer [loại chuyến đi] because it is easier to plan.'" }
+      ]
+    };
+
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const modelSelect = document.getElementById("modelSelect");
+    const apiStatus = document.getElementById("apiStatus");
+    const sentenceSelect = document.getElementById("sentenceSelect");
+    const accentSelect = document.getElementById("accentSelect");
+    const targetSentence = document.getElementById("targetSentence");
+    const targetHint = document.getElementById("targetHint");
+    const cameraPreview = document.getElementById("cameraPreview");
+    const camStatus = document.getElementById("camStatus");
+    const recStatus = document.getElementById("recStatus");
+    const playbackAudio = document.getElementById("playbackAudio");
+    const wordComparison = document.getElementById("wordComparison");
+    const recognizedText = document.getElementById("recognizedText");
+    const geminiFeedback = document.getElementById("geminiFeedback");
+
+    let camStream = null;
+    let isMirrored = true;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recognition = null;
+    let finalTranscript = "";
+    let interimTranscript = "";
+    let lastAudioBase64 = "";
+    let lastAudioMime = "";
+
+    const savedKey = localStorage.getItem("GEMINI_COACH_API_KEY") || "";
+    if (savedKey) {
+      apiKeyInput.value = savedKey;
+      apiStatus.textContent = "Trạng thái API: Đã nạp Gemini API Key từ trình duyệt này.";
+    }
+
+    document.getElementById("btnSaveKey").addEventListener("click", () => {
+      const k = apiKeyInput.value.trim();
+      if (!k) return;
+      localStorage.setItem("GEMINI_COACH_API_KEY", k);
+      apiStatus.textContent = "Trạng thái API: Đã lưu key cục bộ trên trình duyệt thành công.";
+    });
+
+    document.getElementById("btnClearKey").addEventListener("click", () => {
+      localStorage.removeItem("GEMINI_COACH_API_KEY");
+      apiKeyInput.value = "";
+      apiStatus.textContent = "Trạng thái API: Đã xóa key.";
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tabId = btn.dataset.tab;
+        document.getElementById("tab-shadow").classList.toggle("hidden", tabId !== "tab-shadow");
+        document.getElementById("tab-reflex").classList.toggle("hidden", tabId !== "tab-reflex");
+      });
+    });
+
+    function refreshSampleDropdown() {
+      const currentVal = sentenceSelect.value || "0";
+      sentenceSelect.innerHTML = "";
+      SAMPLES.forEach((item, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `Câu ${idx + 1}: ${item.text}`;
+        sentenceSelect.appendChild(opt);
+      });
+      sentenceSelect.value = currentVal;
+    }
+
+    function renderCurrentSample() {
+      const sample = SAMPLES[Number(sentenceSelect.value)];
+      targetSentence.textContent = sample.text;
+      targetHint.textContent = sample.hint;
+      renderWordComparison(sample.text, "");
+    }
+
+    function normalizeWord(w) {
+      return w.toLowerCase().replace(/[^a-z0-9']/g, "");
+    }
+
+    function renderWordComparison(target, spoken) {
+      const targetWords = target.split(/\s+/).filter(Boolean);
+      const spokenSet = new Set(spoken.split(/\s+/).map(normalizeWord).filter(Boolean));
+      wordComparison.innerHTML = "";
+      targetWords.forEach((w) => {
+        const clean = normalizeWord(w);
+        const span = document.createElement("span");
+        span.textContent = w;
+        const matched = clean && spokenSet.has(clean);
+        span.className = `word-chip ${spoken ? (matched ? "word-ok" : "word-miss") : ""}`;
+        wordComparison.appendChild(span);
+      });
+    }
+
+    refreshSampleDropdown();
+    renderCurrentSample();
+    sentenceSelect.addEventListener("change", renderCurrentSample);
+    recognizedText.addEventListener("input", () => {
+      const sample = SAMPLES[Number(sentenceSelect.value)];
+      renderWordComparison(sample.text, recognizedText.value.trim());
+    });
+
+    document.getElementById("btnToggleCam").addEventListener("click", async (e) => {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+        cameraPreview.srcObject = null;
+        camStatus.textContent = "Camera: Đã tắt";
+        e.target.textContent = "Bật Camera";
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        cameraPreview.srcObject = camStream;
+        camStatus.textContent = "Camera: Đang bật";
+        e.target.textContent = "Tắt Camera";
+      } catch (err) {
+        camStatus.textContent = "Camera: Không truy cập được (cần mở qua HTTPS Safari)";
+      }
+    });
+
+    document.getElementById("btnMirror").addEventListener("click", (e) => {
+      isMirrored = !isMirrored;
+      cameraPreview.classList.toggle("mirrored", isMirrored);
+      e.target.textContent = `Lật gương: ${isMirrored ? "BẬT" : "TẮT"}`;
+    });
+
+    const btnStart = document.getElementById("btnStartPractice");
+    const btnStop = document.getElementById("btnStopPractice");
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = reader.result || "";
+          const base64 = String(dataUrl).split(",")[1] || "";
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    btnStart.addEventListener("click", async () => {
+      finalTranscript = "";
+      interimTranscript = "";
+      audioChunks = [];
+      lastAudioBase64 = "";
+      lastAudioMime = "";
+      recognizedText.value = "";
+
+      let micStream;
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      } catch (err) {
+        recStatus.textContent = `Không bật được mic: ${err.message}`;
+        return;
+      }
+
+      try {
+        mediaRecorder = new MediaRecorder(micStream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = async () => {
+          const mime = mediaRecorder.mimeType || "audio/mp4";
+          const blob = new Blob(audioChunks, { type: mime });
+          playbackAudio.src = URL.createObjectURL(blob);
+          lastAudioMime = mime.split(";")[0];
+          lastAudioBase64 = await blobToBase64(blob);
+          micStream.getTracks().forEach((t) => t.stop());
+        };
+        mediaRecorder.start();
+      } catch (err) {
+        recStatus.textContent = `Lỗi ghi âm: ${err.message}`;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        try {
+          recognition = new SpeechRecognition();
+          recognition.lang = accentSelect.value;
+          recognition.interimResults = true;
+          recognition.continuous = true;
+          recognition.onresult = (event) => {
+            interimTranscript = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const t = event.results[i][0].transcript;
+              if (event.results[i].isFinal) finalTranscript += t + " ";
+              else interimTranscript += t;
+            }
+            recognizedText.value = (finalTranscript + interimTranscript).trim();
+          };
+          recognition.start();
+        } catch (_) {}
+      }
+
+      btnStart.disabled = true;
+      btnStop.disabled = false;
+      recStatus.textContent = "Đang ghi âm... Đọc xong bấm Dừng & Kiểm tra.";
+    });
+
+    btnStop.addEventListener("click", () => {
+      if (recognition) { try { recognition.stop(); } catch (_) {} }
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+
+      const combined = (finalTranscript + interimTranscript).trim();
+      if (combined) {
+        recognizedText.value = combined;
+      }
+      const sample = SAMPLES[Number(sentenceSelect.value)];
+      renderWordComparison(sample.text, recognizedText.value.trim());
+
+      btnStart.disabled = false;
+      btnStop.disabled = true;
+      recStatus.textContent = "Đã ghi xong! Bấm 'Gemini chấm & sinh câu luyện tiếp' để AI nghe trực tiếp bản ghi âm.";
+    });
+
+    async function callGeminiParts(parts) {
+      const apiKey = (apiKeyInput.value || localStorage.getItem("GEMINI_COACH_API_KEY") || "").trim();
+      if (!apiKey) {
+        throw new Error("Vui lòng dán Gemini API Key ở thanh phía trên trước.");
+      }
+      const model = modelSelect.value;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts }]
+        })
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "Không nhận được nội dung phản hồi.";
+    }
+
+    document.getElementById("btnPlaySample").addEventListener("click", () => {
+      const sample = SAMPLES[Number(sentenceSelect.value)];
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(sample.text);
+        utter.lang = accentSelect.value;
+        utter.rate = 0.9;
+        window.speechSynthesis.speak(utter);
+      }
+    });
+
+    document.getElementById("btnAnalyzeGemini").addEventListener("click", async () => {
+      const sample = SAMPLES[Number(sentenceSelect.value)];
+      const spoken = recognizedText.value.trim();
+      geminiFeedback.textContent = "Đang gửi dữ liệu (và bản ghi âm nếu có) lên Gemini phân tích...";
+
+      const prompt = `Bạn là huấn luyện viên luyện nói tiếng Anh thực tế cho người Việt.
+Câu mẫu cần đọc: "${sample.text}"
+Transcript bổ sung (nếu có): "${spoken}"
+
+Hãy nghe file âm thanh đính kèm (nếu có) và trả lời ngắn gọn, súc tích bằng tiếng Việt theo 4 ý:
+1. Chép lại chính xác những gì bạn nghe được từ người học (bắt đầu dòng này bằng: HEARD: <câu nghe được>).
+2. Nhận xét chỗ đọc thiếu từ, lệch từ hoặc nuốt âm cuối (/k/, /t/, /d/, /s/, /z/).
+3. Mẹo đặt khẩu hình / ngắt nhịp 1-2 dòng để đọc mượt câu này.
+4. Tạo 1 câu luyện tập mới ngắn gọn (6-10 từ) nhắm vào chính âm cuối hoặc cụm từ người học hay vấp ở trên. Ghi rõ dòng cuối theo định dạng: NEXT_SENTENCE: <câu tiếng Anh mới>`;
+
+      const parts = [{ text: prompt }];
+      if (lastAudioBase64 && lastAudioMime) {
+        parts.push({
+          inlineData: {
+            mimeType: lastAudioMime,
+            data: lastAudioBase64
+          }
+        });
+      }
+
+      try {
+        const reply = await callGeminiParts(parts);
+        geminiFeedback.textContent = reply;
+
+        const heardMatch = reply.match(/HEARD:\s*(.+)/i);
+        if (heardMatch && heardMatch[1]) {
+          const heardText = heardMatch[1].trim().replace(/^["']|["']$/g, "");
+          recognizedText.value = heardText;
+          renderWordComparison(sample.text, heardText);
+        }
+
+        const match = reply.match(/NEXT_SENTENCE:\s*(.+)/i);
+        if (match && match[1]) {
+          const newSentence = match[1].trim().replace(/^["']|["']$/g, "");
+          SAMPLES.push({
+            text: newSentence,
+            hint: "Câu luyện tiếp sinh từ Gemini — chú ý nhấn trọng âm và giữ rõ âm cuối."
+          });
+          refreshSampleDropdown();
+          sentenceSelect.value = String(SAMPLES.length - 1);
+          renderCurrentSample();
+        }
+      } catch (err) {
+        geminiFeedback.textContent = `Lỗi gọi Gemini: ${err.message}`;
+      }
+    });
+
+    document.getElementById("btnNewQuestion").addEventListener("click", () => {
+      const topic = document.getElementById("topicSelect").value;
+      const list = REFLEX_BANK[topic] || REFLEX_BANK.daily;
+      const item = list[Math.floor(Math.random() * list.length)];
+      document.getElementById("reflexQuestion").textContent = item.q;
+      document.getElementById("reflexFrame").textContent = item.f;
+    });
+
+    document.getElementById("btnCoachReflex").addEventListener("click", async () => {
+      const q = document.getElementById("reflexQuestion").textContent;
+      const draft = document.getElementById("reflexInput").value.trim();
+      const out = document.getElementById("reflexOutput");
+      if (!draft) {
+        out.textContent = "Hãy nhập câu trả lời nháp của bạn (có thể chêm từ tiếng Việt nếu bí từ) trước khi bấm.";
+        return;
+      }
+      out.textContent = "Gemini đang chỉnh câu trả lời tự nhiên...";
+
+      const prompt = `Người học tiếng Anh đang luyện phản xạ để hết bí câu.
+Câu hỏi tình huống: "${q}"
+Câu trả lời nháp của người học (có thể bị cụt hoặc lẫn tiếng Việt): "${draft}"
+
+Hãy trả lời ngắn gọn bằng tiếng Việt:
+1. Sửa lại thành câu tiếng Anh tự nhiên, ngắn gọn (2 câu: 1 câu ý chính + 1 câu lý do/ví dụ), có đánh dấu IN HOA trọng âm để đọc theo.
+2. Gợi ý thêm 1 cách nói khác đơn giản hơn nữa để dùng khi bí từ.
+3. Chỉ ra 2 âm cuối cần chú ý khi đọc to câu vừa sửa.`;
+
+      try {
+        out.textContent = await callGeminiParts([{ text: prompt }]);
+      } catch (err) {
+        out.textContent = `Lỗi gọi Gemini: ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
